@@ -87,3 +87,10 @@ class_pred = ifelse(rice_pred>0.5,"Osmancik","Cammeo")
 # 0.9317585 or 93.2%
 table(Predicted = class_pred,Actual=test$Class)
 #-------------------------------------------------------------------------------
+# PERMANOVA Test
+install.packages("vegan")
+library(vegan)
+
+rice.perm <- adonis2(rice_data[,1:7] ~ Class,data = rice_data,method = "euclidean",permutations = 999)
+
+rice.perm
