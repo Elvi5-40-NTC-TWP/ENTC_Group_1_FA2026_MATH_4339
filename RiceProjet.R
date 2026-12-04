@@ -1,5 +1,5 @@
 library(readr)
-rice_data <- read_csv("RStudio/Multivariate Statistics - RStudio/Multivariate Project/rice_data.csv")
+rice_data <- read_csv("rice_data.csv")
 #-------------------------------------------------------------------------------
 plot(rice_data)
 dim(rice_data)
@@ -87,10 +87,14 @@ class_pred = ifelse(rice_pred>0.5,"Osmancik","Cammeo")
 # 0.9317585 or 93.2%
 table(Predicted = class_pred,Actual=test$Class)
 #-------------------------------------------------------------------------------
-# PERMANOVA Test
-install.packages("vegan")
+# PERMANOVA on standardized variables
 library(vegan)
+riceScaled <- scale(rice_data[, 1:7])
+set.seed(4339)
+ricePerm <- adonis2(riceScaled ~ Class, data = rice_data,
+                    method = "euclidean", permutations = 999)
+ricePerm
 
-rice.perm <- adonis2(rice_data[,1:7] ~ Class,data = rice_data,method = "euclidean",permutations = 999)
-
-rice.perm
+# equal-spread check (PERMANOVA's main assumption)
+riceDisp <- betadisper(dist(riceScaled), rice_data$Class)
+anova(riceDisp)

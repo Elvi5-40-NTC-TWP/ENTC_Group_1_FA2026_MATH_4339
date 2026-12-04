@@ -25,15 +25,13 @@ header-includes:
 - \newcommand{\red}[1]{\textcolor{red}{#1}}
 ---
 
-## Quarto
+## Introduction and Dataset Overview
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+## Data Preanalysis
 
-```{r}
-1 + 1
-```
+## Principal Component Analysis (PCA)
 
-Testing changes
+## Principle Component Logistic Regression (PCLR)
 
 ## Multivariate Analysis of Variance (MANOVA)
 
@@ -62,3 +60,23 @@ The MANOVA results are summarized in @tbl-manova-results.
 : One-way MANOVA of the seven morphological measurements by rice variety. {#tbl-manova-results}
 
 The MANOVA using Wilks' Lambda rejects the null hypothesis ($\Lambda = 0.30373$, approximate $F = 1245.1$ on 7 and 3802 degrees of freedom, $p < 2.2 \times 10^{-16}$). A Wilks' Lambda of about 0.30 means that roughly 70% of the generalized variation in the seven measurements is associated with rice variety. There is strong evidence that Cammeo and Osmancik grains differ in their mean morphological characteristics.
+
+### Permutational Multivariate Analysis of Variance (PERMANOVA)
+
+Because both MANOVA assumptions were violated, a permutational multivariate analysis of variance (PERMANOVA) was carried out as a distribution-free check on the MANOVA result. The seven measurements were first standardized to mean zero and standard deviation one. Without this step, Area and Convex_Area, which are measured in the thousands of pixels, would dominate the Euclidean distances, while Eccentricity and Extent, which lie between zero and one, would contribute almost nothing. The test used Euclidean distance on the standardized variables with 999 permutations.
+
+| Source | df | Sum of Squares | $R^2$ | Pseudo-F | p-value |
+|:-------|---:|---------------:|------:|---------:|--------:|
+| Variety | 1 | 11252 | 0.422 | 2780.1 | 0.001 |
+| Residual | 3808 | 15411 | 0.578 | | |
+| Total | 3809 | 26663 | 1.000 | | |
+
+: PERMANOVA of the seven standardized morphological measurements by rice variety (999 permutations). {#tbl-permanova}
+
+The PERMANOVA rejects the null hypothesis that the two varieties share the same multivariate center (pseudo-$F = 2780.1$, $p = 0.001$). Because none of the 999 permuted data sets produced a difference as large as the observed one, the reported p-value of 0.001 is the smallest value attainable with this number of permutations. Rice variety accounts for about 42.2% of the total multivariate variation in grain shape ($R^2 = 0.422$), which agrees with the strong separation found by the MANOVA.
+
+PERMANOVA also assumes similar multivariate spread in both groups, so an analysis of variance was run on each grain's distance to its group median. The average distances were 1.886 for Cammeo and 1.804 for Osmancik, a statistically significant but very small difference ($F = 9.50$ on 1 and 3808 degrees of freedom, $p = 0.002$) in which variety explains only about 0.25% of the variation in spread, compared with 42.2% of the variation in location. The PERMANOVA result therefore reflects a genuine difference in mean shape rather than in spread. As a further check, the principal coordinates from this analysis, which are equivalent to principal components on standardized data, account for 65.4%, 21.4% and 12.9% of the variation, matching the PCA section. The MANOVA, PERMANOVA and dispersion test thus agree that Cammeo and Osmancik grains differ substantially in average morphology, independent of the normality assumption that the MANOVA violates.
+
+## Conclusion
+
+## Refrences
