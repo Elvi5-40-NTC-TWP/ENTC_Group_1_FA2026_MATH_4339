@@ -3,17 +3,44 @@ title: "MATH 4339 - Group 1 Project Report Fall 2026"
 author: "Mohammed Meje, Alexander Betancourt, Elvis Trujillo Chairez, Damian Bhakta"
 format: 
   pdf:
+    pdf-engine: xelatex
     mainfont: "Times New Roman"
     papersize: "us-letter"
     margin:
       x: 1in
       y: 1n
+    number-sections: true
     highlight-style: tango
     code-block-bg: lightgray
     include-in-header: 
       text: |
          \usepackage{fvextra}
          \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+         \usepackage[dvipsnames]{xcolor}
+         \usepackage{titlesec}
+         \usepackage{fvextra}
+         \usepackage{amsbsy}
+         \usepackage{amsmath}
+         \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+
+         % --- Nicer Section Headers ---
+         % Level 1 (#): Bold Times New Roman
+         \titleformat{\section}
+           {\Large\bfseries\color{black}}
+           {\thesection}{0.6em}{}
+         \titlespacing*{\section}{0pt}{18pt}{8pt}
+
+         % Level 2 (##): Medium bold, subtle spacing
+         \titleformat{\subsection}
+           {\large\bfseries\color{black}}
+           {\thesubsection}{0.6em}{}
+         \titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+         % Level 3 (###): Bold italic dark gray
+         \titleformat{\subsubsection}
+           {\normalsize\bfseries\itshape\color{darkgray}}
+           {\thesubsubsection}{0.6em}{}
+
 header-includes: 
 - \newcommand{\bi}{\begin{itemize}}
 - \newcommand{\ei}{\end{itemize}}
@@ -25,15 +52,51 @@ header-includes:
 - \newcommand{\red}[1]{\textcolor{red}{#1}}
 ---
 
-## Quarto
+# Introduction
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+# Data Description
+
+# Statisitical Analysis
 
 ```{r}
-1 + 1
+library(ggplot2)
+setwd(this.path::here())
+
+Rice_Dataset <- read.csv("rice_data.csv")
+Rice_Dataset$Class <- as.factor(Rice_Dataset$Class)
+
+Rice_Dataset.PC <- prcomp(Rice_Dataset[, -8], scale. = TRUE)
+Rice_Dataset.PC.Data <- data.frame(Rice_Dataset.PC$x, Class = Rice_Dataset$Class)
+
+Rice_Dataset.PC.Plot <- ggplot(Rice_Dataset.PC.Data, aes(x = PC1, y = PC2, color = Class)) +
+  geom_point(alpha = 0.7) +
+  theme_minimal()
+
+print(Rice_Dataset.PC)
+print(summary(Rice_Dataset.PC)) # Does print really need to be there? 11/15/26 Mohammed
+print(Rice_Dataset.PC.Plot)
+
+library(FactoMineR)
+library(factoextra)
+
+Rice.PCA = PCA(Rice_Dataset[,-8], graph = FALSE)
+print(plot(Rice.PCA, choix = "var"))
+print(screeplot(Rice_Dataset.PC, type = "lines"))   
+Rice.PCA.Scores <- as.data.frame(Rice.PCA$ind$coord)
+Number_Comps <- 2
+Rice.PCA.Data <- data.frame(Class = Rice_Dataset$Class, Rice.PCA.Scores[, 1:Number_Comps, drop = FALSE])
+Rice.PCA.glm <- glm(Class ~ ., data = Rice.PCA.Data, family = binomial)
+print(summary(Rice.PCA.glm))
+
+
+#Correlations
+library(corrplot)
+cormat = round(cor(Rice_Dataset[,-8]),2)
+corrplot(cormat,method = "number" ,type = "upper",)
+
 ```
 
-Testing changes
+
 
 ## Multivariate Analysis of Variance (MANOVA)
 
@@ -62,3 +125,9 @@ The MANOVA results are summarized in @tbl-manova-results.
 : One-way MANOVA of the seven morphological measurements by rice variety. {#tbl-manova-results}
 
 The MANOVA using Wilks' Lambda rejects the null hypothesis ($\Lambda = 0.30373$, approximate $F = 1245.1$ on 7 and 3802 degrees of freedom, $p < 2.2 \times 10^{-16}$). A Wilks' Lambda of about 0.30 means that roughly 70% of the generalized variation in the seven measurements is associated with rice variety. There is strong evidence that Cammeo and Osmancik grains differ in their mean morphological characteristics.
+
+
+# Summary and Conclusions
+
+
+# References
