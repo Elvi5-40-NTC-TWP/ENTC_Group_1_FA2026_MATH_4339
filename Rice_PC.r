@@ -150,4 +150,20 @@ split_summary <- do.call(rbind, lapply(names(splits), function(split_name) {
 
 rownames(split_summary) <- NULL
 print(split_summary)
+
+
+# ----- Mohammed 2026/12/4
+
+#Correlations
+library(corrplot)
+cormat = round(cor(Rice_Dataset[,-8]),2)
+corrplot(cormat,method = "number" ,type = "upper",)
+
 #nolint end
+
+
+
+
+
+
+
