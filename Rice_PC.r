@@ -48,6 +48,8 @@ print(Rice_Dataset.PC.Plot)
 # dataset. Also, we can have just a single #nolint zone in this file anyways -- save on typing the zone.
 # Also I added the PCLogR onto it aswell.
 
+
+
 # ----- Elvis, 2026/11/17
 
 library(FactoMineR)
@@ -63,4 +65,45 @@ Rice.PCA.Data <- data.frame(Class = Rice_Dataset$Class, Rice.PCA.Scores[, 1:Numb
 Rice.PCA.glm <- glm(Class ~ ., data = Rice.PCA.Data, family = binomial)
 print(summary(Rice.PCA.glm))
 
+
+# ----- Mohammed 2026/12/4
+
+#Correlations
+library(corrplot)
+cormat = round(cor(Rice_Dataset[,-8]),2)
+corrplot(cormat,method = "number" ,type = "upper",)
+
+
 #nolint end
+
+
+
+
+
+
+##################################################
+# Contrasts
+##################################################
+
+c1=1
+c2=-1
+
+setwd(this.path::here())
+Rice_Dataset <- read.csv("rice_data.csv")
+
+cam=Rice_Dataset[1:1630,-8]
+(mu.cam=as.vector(colMeans(cam)))
+
+
+osm=Rice_Dataset[1631:3810,-8]
+(mu.osm=as.vector(colMeans(osm)))
+
+
+1/1630
+
+1/2180
+
+c1*mu.cam+c2*mu.osm
+
+
+
