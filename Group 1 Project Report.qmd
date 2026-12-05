@@ -129,7 +129,7 @@ The MANOVA using Wilks' Lambda rejects the null hypothesis ($\Lambda = 0.30373$,
 
 ### Permutational Multivariate Analysis of Variance (PERMANOVA)
 
-Because both MANOVA assumptions were violated, a permutational multivariate analysis of variance (PERMANOVA) was carried out as a distribution-free check on the MANOVA result. The seven measurements were first standardized to mean zero and standard deviation one. Without this step, Area and Convex_Area, which are measured in the thousands of pixels, would dominate the Euclidean distances, while Eccentricity and Extent, which lie between zero and one, would contribute almost nothing. The test used Euclidean distance on the standardized variables with 999 permutations.
+Because both MANOVA assumptions were violated, a permutational multivariate analysis of variance (PERMANOVA) was carried out as a distribution-free check on the MANOVA result. PERMANOVA compares groups using distances between observations and obtains its p-value by randomly reshuffling the variety labels, so it does not require multivariate normality. The seven measurements were first standardized to mean zero and standard deviation one. Without this step, Area and Convex_Area, which are measured in the thousands of pixels, would dominate the Euclidean distances, while Eccentricity and Extent, which lie between zero and one, would contribute almost nothing. The test used Euclidean distance on the standardized variables with 999 permutations.
 
 | Source | df | Sum of Squares | $R^2$ | Pseudo-F | p-value |
 |:-------|---:|---------------:|------:|---------:|--------:|
@@ -143,7 +143,18 @@ The PERMANOVA rejects the null hypothesis that the two varieties share the same 
 
 PERMANOVA also assumes similar multivariate spread in both groups, so an analysis of variance was run on each grain's distance to its group median. The average distances were 1.886 for Cammeo and 1.804 for Osmancik, a statistically significant but very small difference ($F = 9.50$ on 1 and 3808 degrees of freedom, $p = 0.002$) in which variety explains only about 0.25% of the variation in spread, compared with 42.2% of the variation in location. The PERMANOVA result therefore reflects a genuine difference in mean shape rather than in spread. As a further check, the principal coordinates from this analysis, which are equivalent to principal components on standardized data, account for 65.4%, 21.4% and 12.9% of the variation, matching the PCA section. The MANOVA, PERMANOVA and dispersion test thus agree that Cammeo and Osmancik grains differ substantially in average morphology, independent of the normality assumption that the MANOVA violates.
 
+## Logistic Regression
 
+Because the response in this study is a two-category variable, Cammeo or Osmancik, ordinary linear regression is not appropriate, and binary logistic regression was used instead to model the probability that a grain is Osmancik as a function of its morphological measurements. A full model containing all seven variables (AIC = 1372.3) was reduced by stepwise selection on AIC, which removed Extent and Eccentricity and retained Area, Perimeter, Major_Axis_Length, Minor_Axis_Length and Convex_Area (AIC = 1368.7). Removing Major_Axis_Length as well produced an almost identical AIC of 1369.9, so the five-variable model was kept. In this model Convex_Area ($p < 0.001$), Area ($p < 0.001$) and Perimeter ($p = 0.002$) were the strongest predictors. However, Area and Convex_Area are nearly identical ($r = 0.999$) and enter the model with opposite signs, a typical sign of multicollinearity, so their individual coefficients should not be interpreted on their own, together they indicate that overall grain size is the main feature separating the two varieties.
+
+To assess predictive performance, the data were randomly split into an 80% training set (3,048 grains) and a 20% test set (762 grains), the five-variable model was refit on the training set, and each test grain was classified as Osmancik when its predicted probability exceeded 0.5. The results are shown in @tbl-logistic-confusion. The model correctly classified 93.2% of the test grains, identifying 90.0% of Cammeo grains (287 of 319) and 95.5% of Osmancik grains (423 of 443). Beyond being statistically significant, this accuracy is practically meaningful, since grain shape alone allows the two varieties to be distinguished correctly in more than nine out of ten cases. This standard model also serves as the baseline for the principal component logistic regression, which reached 90.8% accuracy on its own 381-grain test set using only two components. Because the two models were evaluated on different random splits, the accuracy comparison is approximate, however, when both are fit to the full data set the standard model has a clearly lower AIC (1368.7 compared with 1469.6), indicating that reducing the seven measurements to two principal components costs a small amount of predictive information in exchange for removing the multicollinearity.
+
+| Predicted \\ Actual | Cammeo | Osmancik |
+|:--------------------|-------:|---------:|
+| Cammeo | 287 | 20 |
+| Osmancik | 32 | 423 |
+
+: Confusion matrix for the five-variable logistic regression on the 762-grain test set (overall accuracy 93.2%). {#tbl-logistic-confusion}
 
 # Summary and Conclusions
 
