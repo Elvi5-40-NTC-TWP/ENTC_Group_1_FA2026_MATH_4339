@@ -1,5 +1,5 @@
 library(readr)
-rice_data <- read_csv("RStudio/Multivariate Statistics - RStudio/Multivariate Project/rice_data.csv")
+rice_data <- read_csv("rice_data.csv")
 #-------------------------------------------------------------------------------
 plot(rice_data)
 dim(rice_data)
@@ -52,9 +52,49 @@ rice.glmBestSub = glm(as.factor(Class)~Area+
                                        Minor_Axis_Length+
                                        Convex_Area,
                                        family="binomial",data=rice_data)
+# Taking out Major_Axis_Length to see a difference in AIC
+
 summary(rice.glmBestSub)
 # AIC is 1369.9
 
 # Meaning the best variable for deciding if a rice species is Cammeo or Osmancik
 # are Area, Convex_Area, Perimeter, Minor_Axis_Length, and Major_Axis_Length
 #-------------------------------------------------------------------------------
+# Validation Set
+set.seed(897)
+
+train_index = sample(1:nrow(rice_data),0.8*nrow(rice_data)) # 80/20 split of data
+train = rice_data[train_index,]
+test = rice_data[-train_index,]
+
+rice.model = glm(as.factor(Class)~Area+
+                                  Perimeter+
+                                  Major_Axis_Length+
+                                  Minor_Axis_Length+
+                                  Convex_Area,
+                                  family="binomial",data=train)
+summary(rice.model)
+par(mfrow = c(2,2))
+plot(rice.model)
+par(mfrow=c(1,1))
+
+levels(as.factor(rice_data$Class)) # R defaults Osmancik as the prediction
+
+rice_pred = predict(rice.model,newdata=test,type="response")
+class_pred = ifelse(rice_pred>0.5,"Osmancik","Cammeo")
+
+(accuracy = mean(class_pred == test$Class))
+# 0.9317585 or 93.2%
+table(Predicted = class_pred,Actual=test$Class)
+#-------------------------------------------------------------------------------
+# PERMANOVA on standardized variables
+library(vegan)
+riceScaled <- scale(rice_data[, 1:7])
+set.seed(4339)
+ricePerm <- adonis2(riceScaled ~ Class, data = rice_data,
+                    method = "euclidean", permutations = 999)
+ricePerm
+
+# equal-spread check (PERMANOVA's main assumption)
+riceDisp <- betadisper(dist(riceScaled), rice_data$Class)
+anova(riceDisp)
