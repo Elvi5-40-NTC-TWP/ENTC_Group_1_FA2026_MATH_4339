@@ -36,9 +36,9 @@ format:
            {\thesubsection}{0.6em}{}
          \titlespacing*{\subsection}{0pt}{14pt}{6pt}
 
-         % Level 3 (###): Bold italic dark gray
+         % Level 3 (###): Meduim Bold, subtle
          \titleformat{\subsubsection}
-           {\normalsize\bfseries\itshape\color{darkgray}}
+           {\normalsize\bfseries\color{black}}
            {\thesubsubsection}{0.6em}{}
 
 header-includes: 
@@ -54,14 +54,81 @@ header-includes:
 
 # Introduction
 
+Automated grain classification is essential for modernizing agricultural quality control and reducing reliance on slow, manual inspection. This project explores multivariate statistical approaches to variety identification using the UCI Rice (Cammeo and Osmancik) dataset, which contains 3,810 samples described by seven morphological measurements extracted from grain images. The goal is to build an accurate model capable of distinguishing between Cammeo and Osmancik rice varieties based solely on their physical characteristics.
+
+The research question for this report is, there any morphological difference between Cammeo and Osmancik rice species, and can these morphological features determine the classification of each species.
+
+### Expected Outcomes
+
+- Using PCA to remove variables that create the most noise in the data.
+
+- For the multivariate means, we expect some means to be more quantitively notable than others and do so in groups – indicating the characteristics of the two species of rice.
+
+### Assumptions:
+
+- While some of the variables may be normal, the natural variation would make most of the variables to be not normal.
+
+- For the multivariate means, some means are going to be relatively way larger or smaller than the rest.
 
 # Data Description
 
-# Statisitical Analysis
+Among the certified rice grown in Turkey, the Osmancik species of rice which has a large planting area since 1997, and the Cammeo species grown since 2014 share the same characteristic with one another. The characteristic that both species of rice have is a wide, long, dull, and glassy appearance. The data is gathered from photos of the two species of rice, then different morphological features are gathered to decide which grain of rice correlates to the corresponding species of rice.
+
+Data Source and Motivation
+
+- The data is from UC Irvine Machine Learning Repository
+
+- We selected this dataset to give us a perspective on how data is gathered and how the data is processed to give an explanation of how two similar grains of rice are actually very different from each other.
+
+- In 1997 the Osmancik rice grain is grown in Turkey, but that changed when in 2014, Turkey switched to Cammeo rice which looks like the previous rice grain. The Cammeo rice is part of the Baldo group of rice which was developed in Italy and is now used in Turkey. What is interesting about this is how rice from a different group can look the same as another rice from a different group. The data acquires different characteristics to find a difference between the two rices.
+
+### Data Size
+
+- 3810 Observation
+
+- 7 Variables
+
+### Variable Descriptions
+
+- Area (Integer/Quantitative), The number of pixels within the boundaries of the rice grain
+
+- Perimeter (Continuous/Quantitative), The circumference by calculating the distance between pixels around the boundaries of the rice grain
+
+- Major Axis Length (Continuous/Quantitative), The longest line that can be drawn on the rice grain, i.e. the main axis distance, gives
+
+- Minor Axis Length (Continuous/Quantitative), The shortest line that can be drawn on the rice grain, i.e. the small axis distance, gives
+
+- Eccentricity (Continuous/Quantitative), Measures how round the ellipse, which has the same moments as the rice grain, is
+
+- Convex Area (Integer/Quantitative), The pixel count of the smallest convex shell of the region formed by the rice grain
+
+- Extent (Continuous/Quantitative), the ratio of the region formed by the rice grain to the bounding box
+
+- Class (Binary/Categorical), Cammeo or Osmancik
+
+### Data Quality Considerations
+
+There isn’t a single missing value in 3810 observations; there are definitive outliers per feature, with Minor Axis Length having 65 observations outside the IQR and Eccentricity having 20. Data was gathered from images taken of a group of both rice sets, imaged processed, and then the features were inferred based on the individual grains’ pixel measurements. The variables don’t require transformation since they all come from the same source of images. No challenges should come from the data set since it is clean.
+
+Preliminary Exploration
+
+# Statistical Analysis
+
+## Principal Component Analysis
+
+```{r}
+#| output: false
+#| echo: false
+library(ggplot2)
+library(FactoMineR)
+library(factoextra)
+library(corrplot)
+```
 
 ```{r}
 #| echo: false
-library(ggplot2)
+
+setwd(this.path::here())
 
 Rice_Dataset <- read.csv("rice_data.csv")
 Rice_Dataset$Class <- as.factor(Rice_Dataset$Class)
@@ -70,34 +137,39 @@ Rice_Dataset.PC <- prcomp(Rice_Dataset[, -8], scale. = TRUE)
 Rice_Dataset.PC.Data <- data.frame(Rice_Dataset.PC$x, Class = Rice_Dataset$Class)
 
 Rice_Dataset.PC.Plot <- ggplot(Rice_Dataset.PC.Data, aes(x = PC1, y = PC2, color = Class)) +
-  geom_point(alpha = 0.7) +
+  geom_point(alpha = 1.5) +
   theme_minimal()
 
-print(Rice_Dataset.PC)
-print(summary(Rice_Dataset.PC)) # Does print really need to be there? 11/15/26 Mohammed
-print(Rice_Dataset.PC.Plot)
-
-library(FactoMineR)
-library(factoextra)
-
 Rice.PCA = PCA(Rice_Dataset[,-8], graph = FALSE)
-print(plot(Rice.PCA, choix = "var"))
-print(screeplot(Rice_Dataset.PC, type = "lines"))   
-Rice.PCA.Scores <- as.data.frame(Rice.PCA$ind$coord)
-Number_Comps <- 2
-Rice.PCA.Data <- data.frame(Class = Rice_Dataset$Class, Rice.PCA.Scores[, 1:Number_Comps, drop = FALSE])
-Rice.PCA.glm <- glm(Class ~ ., data = Rice.PCA.Data, family = binomial)
-print(summary(Rice.PCA.glm))
-
-
-#Correlations
-library(corrplot)
 cormat = round(cor(Rice_Dataset[,-8]),2)
-corrplot(cormat,method = "number" ,type = "upper",)
 
 ```
 
+```{r fig.width=12, fig.height=8}
+#| echo: false
 
+Rice_Dataset.PC.Plot
+
+```
+
+```{r fig.width=12, fig.height=8}
+#| echo: false
+screeplot(Rice_Dataset.PC, type = "lines", cex = 2, lwd = 2, cex.lab = 2, cex.axis = 2, cex.main = 2)
+
+```
+
+```{r fig.width=12, fig.height=8}
+#| echo: false
+plot(Rice.PCA, choix = "var", cex = 1.5)
+
+```
+
+```{r fig.width=12, fig.height=8}
+#| echo: false
+corrplot(cormat, method = "number", type = "upper", number.cex = 1.5, tl.cex = 1.5)
+
+
+```
 
 ## Multivariate Analysis of Variance (MANOVA)
 
@@ -108,36 +180,36 @@ The correlation matrix shows strong positive relationships among the size measur
 Multivariate normality was assessed for each variety with the Henze--Zirkler test, and equality of the covariance matrices was assessed with Box's M test. The results are summarized in @tbl-manova-assumptions.
 
 | Assumption | Test | Group | Statistic | p-value | Conclusion |
-|:-----------|:-----|:------|----------:|--------:|:-----------|
+|:-----------|:-----------|:-----------|-----------:|-----------:|:-----------|
 | Multivariate normality | Henze--Zirkler | Cammeo | $HZ = 5.359$ | $< 0.001$ | Not normal |
 | Multivariate normality | Henze--Zirkler | Osmancik | $HZ = 6.487$ | $< 0.001$ | Not normal |
 | Equal covariance matrices | Box's M | Both | $\chi^2 = 7055.8$, df $= 28$ | $< 2.2 \times 10^{-16}$ | Not equal |
 
-: MANOVA assumption tests for the rice data. {#tbl-manova-assumptions}
+: MANOVA assumption tests for the rice data.
 
 Neither variety is multivariate normal, and Box's M indicates that the two varieties have different covariance structures, so both assumptions are violated. However, both groups are very large, so by the Central Limit Theorem the sample mean vectors are approximately normal, and Box's M is known to be highly sensitive at large sample sizes. The MANOVA results are still reported but should be interpreted with these violations in mind.
 
 The MANOVA results are summarized in @tbl-manova-results.
 
 | Test | Effect | Statistic | Approx. F | Num df | Den df | p-value | Conclusion |
-|:-----|:-------|----------:|----------:|-------:|-------:|--------:|:-----------|
+|:--------|:--------|--------:|--------:|--------:|--------:|--------:|:--------|
 | Wilks' Lambda | Class | $\Lambda = 0.30373$ | $1245.1$ | 7 | 3802 | $< 2.2 \times 10^{-16}$ | Reject $H_0$ |
 
-: One-way MANOVA of the seven morphological measurements by rice variety. {#tbl-manova-results}
+: One-way MANOVA of the seven morphological measurements by rice variety.
 
 The MANOVA using Wilks' Lambda rejects the null hypothesis ($\Lambda = 0.30373$, approximate $F = 1245.1$ on 7 and 3802 degrees of freedom, $p < 2.2 \times 10^{-16}$). A Wilks' Lambda of about 0.30 means that roughly 70% of the generalized variation in the seven measurements is associated with rice variety. There is strong evidence that Cammeo and Osmancik grains differ in their mean morphological characteristics.
 
-### Permutational Multivariate Analysis of Variance (PERMANOVA)
+## Permutational Multivariate Analysis of Variance (PERMANOVA)
 
 Because both MANOVA assumptions were violated, a permutational multivariate analysis of variance (PERMANOVA) was carried out as a distribution-free check on the MANOVA result. PERMANOVA compares groups using distances between observations and obtains its p-value by randomly reshuffling the variety labels, so it does not require multivariate normality. The seven measurements were first standardized to mean zero and standard deviation one. Without this step, Area and Convex_Area, which are measured in the thousands of pixels, would dominate the Euclidean distances, while Eccentricity and Extent, which lie between zero and one, would contribute almost nothing. The test used Euclidean distance on the standardized variables with 999 permutations.
 
-| Source | df | Sum of Squares | $R^2$ | Pseudo-F | p-value |
-|:-------|---:|---------------:|------:|---------:|--------:|
-| Variety | 1 | 11252 | 0.422 | 2780.1 | 0.001 |
-| Residual | 3808 | 15411 | 0.578 | | |
-| Total | 3809 | 26663 | 1.000 | | |
+| Source   |   df | Sum of Squares | $R^2$ | Pseudo-F | p-value |
+|:---------|-----:|---------------:|------:|---------:|--------:|
+| Variety  |    1 |          11252 | 0.422 |   2780.1 |   0.001 |
+| Residual | 3808 |          15411 | 0.578 |          |         |
+| Total    | 3809 |          26663 | 1.000 |          |         |
 
-: PERMANOVA of the seven standardized morphological measurements by rice variety (999 permutations). {#tbl-permanova}
+: PERMANOVA of the seven standardized morphological measurements by rice variety (999 permutations).
 
 The PERMANOVA rejects the null hypothesis that the two varieties share the same multivariate center (pseudo-$F = 2780.1$, $p = 0.001$). Because none of the 999 permuted data sets produced a difference as large as the observed one, the reported p-value of 0.001 is the smallest value attainable with this number of permutations. Rice variety accounts for about 42.2% of the total multivariate variation in grain shape ($R^2 = 0.422$), which agrees with the strong separation found by the MANOVA.
 
@@ -160,3 +232,4 @@ To assess predictive performance, the data were randomly split into an 80% train
 
 
 ## Refrences
+\[1\] “Rice (Cammeo and Osmancik),” UCI Machine Learning Repository, 2019. \[Online\]. Available: https://doi.org/10.24432/C5MW4Z . \[Accessed: Dec. 4, 2026\].
