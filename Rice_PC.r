@@ -48,6 +48,8 @@ print(Rice_Dataset.PC.Plot)
 # dataset. Also, we can have just a single #nolint zone in this file anyways -- save on typing the zone.
 # Also I added the PCLogR onto it aswell.
 
+
+
 # ----- Elvis, 2026/11/17
 
 library(FactoMineR)
@@ -63,6 +65,8 @@ Rice.PCA.Data <- data.frame(Class = Rice_Dataset$Class, Rice.PCA.Scores[, 1:Numb
 Rice.PCA.glm <- glm(Class ~ ., data = Rice.PCA.Data, family = binomial)
 print(summary(Rice.PCA.glm))
 
+<<<<<<< HEAD
+=======
 # Just add the train-valid-test sweep on the data with a 80%-10%-10% admixture; you can change the seed if the others change the seed or the seed is already different then. Also, I made/gemini it to ensure a clean output dataframe for us to pick through of accuracy, Senitivity, and Specificity alongside proporation of the two classes and general stats such as number in each set.
 
 # ----- Elvis, 2026/12/1
@@ -151,6 +155,7 @@ split_summary <- do.call(rbind, lapply(names(splits), function(split_name) {
 rownames(split_summary) <- NULL
 print(split_summary)
 
+>>>>>>> 8f316011f5054499d92f68245d6c0a0d5f334170
 
 # ----- Mohammed 2026/12/4
 
@@ -159,6 +164,10 @@ library(corrplot)
 cormat = round(cor(Rice_Dataset[,-8]),2)
 corrplot(cormat,method = "number" ,type = "upper",)
 
+<<<<<<< HEAD
+
+=======
+>>>>>>> 8f316011f5054499d92f68245d6c0a0d5f334170
 #nolint end
 
 
@@ -166,4 +175,32 @@ corrplot(cormat,method = "number" ,type = "upper",)
 
 
 
+<<<<<<< HEAD
+##################################################
+# Contrasts
+##################################################
+
+c1=1
+c2=-1
+
+setwd(this.path::here())
+Rice_Dataset <- read.csv("rice_data.csv")
+
+cam=Rice_Dataset[1:1630,-8]
+(mu.cam=as.vector(colMeans(cam)))
+
+
+osm=Rice_Dataset[1631:3810,-8]
+(mu.osm=as.vector(colMeans(osm)))
+
+
+1/1630
+
+1/2180
+
+c1*mu.cam+c2*mu.osm
+
+
+=======
+>>>>>>> 8f316011f5054499d92f68245d6c0a0d5f334170
 
