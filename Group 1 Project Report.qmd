@@ -164,7 +164,7 @@ Rice_Dataset.PC.Plot
 
 ```{r fig.width=12, fig.height=8}
 #| echo: false
-screeplot(Rice_Dataset.PC, type = "lines", cex = 2, lwd = 2, cex.lab = 2, cex.axis = 2, cex.main = 2, cex.names = 2)
+screeplot(Rice_Dataset.PC, type = "lines", cex = 2, lwd = 2, cex.lab = 2, cex.axis = 2, cex.main = 2)
 
 ```
 
