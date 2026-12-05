@@ -204,7 +204,7 @@ Classification performance across the full dataset (`Unsplit_Full`, evaluated on
 
 : Class counts, proportions, and classification metrics across data splits for the two-component principal component logistic regression.
 
-The main point of doing a principal component based logistical was to predict the chances the given target is either one of the two classes with the fewest amount of dimensions that one can get away with; the criterion used to determine the number of principals to use was the Emperical Kaiser Citerion, an principal's eigenvalue above 1. The chosen number was two as seen in the tables as the third principal component's standard deviation was 0.9491; the result of raising a real number between 0 and 1 would result in a real number smaller than the original real number, and therefore, the up to the second component was chosen for the regression due to meeting the aforementioned criterion.
+The main point of doing a principal component based logistical was to predict the chances the given target is either one of the two classes with the fewest amount of dimensions that one can get away with; the criterion used to determine the number of principals to use was the Empirical Kaiser Criterion, a principal's eigenvalue above 1. The chosen number was two as seen in the tables as the third principal component's standard deviation was 0.9491; the result of raising a real number between 0 and 1 would result in a real number smaller than the original real number, and therefore, the up to the second component was chosen for the regression due to meeting the aforementioned criterion.
 
 Overall, the two models among the shown sets have general 90%-95% ratings in accuracy, sensitivity, and specificity – expect for the test set in specificity (88.34%). Although both are in the middle one thousand range, the train set model performed a bit better than the full dataset in regard to AIC by being 321.8 lower. But in the end, one can use one or the other if they wish as they give relevant performs, but the train set model though is a bit statistical stronger.
 
@@ -267,8 +267,11 @@ To assess predictive performance, the data were randomly split into an 80% train
 
 # Summary and Conclusions
 
-Given the results, we were able to use the physical characteristics to determine the target's rice class, and there is notable, and perhaps very significant difference in morphology between the two rice species. Between the models in the reports, the overall consensus is that they're suitable means to figure out the class of the target was high statistical insurance; though Principal Component based logistical regression trained on the train data set had proven to be the most efficient out of the bunch. As always, it's nice to have more data; particularly to see whether the increase of the data can make the data normal and have common variance prior to transform or even at all. Additionally, given the time, perhaps other cases such as different splitting admixtures for the train, validation, and test sets or power transformations can present a more sharper or duller view compared to the present models.
+Given the results, we were able to use the physical characteristics to determine the target's rice class, and there is notable, and perhaps very significant difference in morphology between the two rice species. Between the models in the reports, the overall consensus is that they're suitable means to figure out the class of the target was high statistical insurance; though Principal Component based logistical regression trained on the train data set had proven to be the most efficient out of the bunch. As always, it's nice to have more data; particularly to see whether the increase of the data can make the data normal and have common variance prior to transform or even at all. Additionally, given the time, perhaps other cases such as different splitting admixtures for the train, validation, and test sets or power transformations can present a sharper or duller view compared to the present models.
 
 ## Refrences
 
 \[1\] “Rice (Cammeo and Osmancik),” UCI Machine Learning Repository, 2019. \[Online\]. Available: https://doi.org/10.24432/C5MW4Z . \[Accessed: Dec. 4, 2026\].
+
+### Github Repository
+https://github.com/Elvi5-40-NTC-TWP/ENTC_Group_1_FA2026_MATH_4339
